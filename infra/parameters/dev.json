@@ -1,0 +1,7 @@
+{
+  "Parameters": {
+    "Environment": "dev",
+    "CorsOrigin": "http://localhost:5173"
+  }
+}
+

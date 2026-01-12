@@ -1,0 +1,29 @@
+{
+  "name": "reunitus-command-center",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Reunitus Command Center - Leadership Intelligence Platform",
+  "workspaces": [
+    "frontend",
+    "backend",
+    "shared"
+  ],
+  "scripts": {
+    "dev": "concurrently \"yarn workspace @reunitus/frontend dev\" \"yarn workspace @reunitus/backend dev\"",
+    "build": "yarn workspaces foreach -A run build",
+    "test": "yarn workspaces foreach -A run test",
+    "lint": "yarn workspaces foreach -A run lint",
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md}\"",
+    "deploy": "yarn build && yarn workspace @reunitus/infra deploy"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "prettier": "^3.1.1"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "yarn": ">=1.22.0"
+  }
+}
+

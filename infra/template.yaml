@@ -1,0 +1,108 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Reunitus Command Center - Backend Infrastructure
+
+Globals:
+  Function:
+    Timeout: 30
+    MemorySize: 512
+    Runtime: nodejs20.x
+    Architectures:
+      - arm64
+    Environment:
+      Variables:
+        NODE_ENV: !Ref Environment
+        VERSION: '1.0.0'
+        LOG_LEVEL: !If [IsProd, 'info', 'debug']
+
+Parameters:
+  Environment:
+    Type: String
+    Default: dev
+    AllowedValues:
+      - dev
+      - staging
+      - prod
+    Description: Deployment environment
+  
+  CorsOrigin:
+    Type: String
+    Default: '*'
+    Description: CORS allowed origin
+
+Conditions:
+  IsProd: !Equals [!Ref Environment, 'prod']
+  IsDev: !Equals [!Ref Environment, 'dev']
+
+Resources:
+  # API Gateway
+  ApiGateway:
+    Type: AWS::Serverless::Api
+    Properties:
+      Name: !Sub 'reunitus-api-${Environment}'
+      StageName: !Ref Environment
+      Cors:
+        AllowOrigin: !Sub "'${CorsOrigin}'"
+        AllowMethods: "'GET,POST,PUT,DELETE,OPTIONS'"
+        AllowHeaders: "'Content-Type,Authorization'"
+      Auth:
+        UsagePlan:
+          CreateUsagePlan: PER_API
+          Quota:
+            Limit: 10000
+            Period: DAY
+          Throttle:
+            BurstLimit: 100
+            RateLimit: 50
+
+  # Health Check Lambda Function
+  HealthFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub 'reunitus-health-${Environment}'
+      CodeUri: ../backend/dist/functions/health/
+      Handler: index.handler
+      Description: Health check endpoint for API
+      Events:
+        HealthApi:
+          Type: Api
+          Properties:
+            RestApiId: !Ref ApiGateway
+            Path: /health
+            Method: GET
+      Policies:
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action:
+                - logs:CreateLogGroup
+                - logs:CreateLogStream
+                - logs:PutLogEvents
+              Resource: '*'
+
+  # CloudWatch Log Groups
+  HealthFunctionLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/reunitus-health-${Environment}'
+      RetentionInDays: !If [IsProd, 30, 7]
+
+Outputs:
+  ApiEndpoint:
+    Description: API Gateway endpoint URL
+    Value: !Sub 'https://${ApiGateway}.execute-api.${AWS::Region}.amazonaws.com/${Environment}'
+    Export:
+      Name: !Sub '${AWS::StackName}-ApiEndpoint'
+  
+  HealthFunctionArn:
+    Description: Health Check Lambda Function ARN
+    Value: !GetAtt HealthFunction.Arn
+    Export:
+      Name: !Sub '${AWS::StackName}-HealthFunctionArn'
+  
+  ApiGatewayId:
+    Description: API Gateway ID
+    Value: !Ref ApiGateway
+    Export:
+      Name: !Sub '${AWS::StackName}-ApiGatewayId'
+

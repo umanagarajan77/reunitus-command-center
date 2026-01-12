@@ -1,0 +1,40 @@
+{
+  "feature_name": "application-setup",
+  "created_at": "2026-01-11T09:52:00Z",
+  "updated_at": "2026-01-11T18:45:00Z",
+  "language": "en",
+  "phase": "implemented",
+  "approvals": {
+    "requirements": {
+      "generated": true,
+      "approved": true
+    },
+    "design": {
+      "generated": true,
+      "approved": true
+    },
+    "tasks": {
+      "generated": true,
+      "approved": true
+    }
+  },
+  "gap_analysis": {
+    "completed": true,
+    "completed_at": "2026-01-11T10:35:00Z",
+    "project_type": "greenfield",
+    "implementation_scope": "100%"
+  },
+  "implementation": {
+    "completed": true,
+    "completed_at": "2026-01-11T18:45:00Z",
+    "tasks_completed": 60,
+    "tasks_total": 60,
+    "success_rate": "100%",
+    "additional_tasks": {
+      "completed": 4,
+      "tasks": ["TEST-005", "TEST-006", "DOC-001", "DOC-002"]
+    }
+  },
+  "ready_for_implementation": true
+}
+
